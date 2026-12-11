@@ -1,510 +1,314 @@
 import React, { useRef, useState, useEffect } from 'react';
-import Sidebar from './Sidebar';
-import Navigation from './Navigation';
-import Hero from './Hero';
-import HamburgerMenu from './HamburgerMobile';
-import './App.css';
-// import { FaGithub } from 'react-icons/fa';
 import emailjs from '@emailjs/browser';
-// import AOS from 'aos';
-// import "aos/dist/aos.css";
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import Hero from './Hero';
+import Taskbar from './Taskbar';
+import Window from './Window';
+import PixelIcon from './PixelIcon';
+import { profile, about, education, skills, experience, openSource, projects } from '../data';
+import './App.css';
 
+const Entry = ({ item }) => (
+    <article className="entry">
+        <header className="entry-header">
+            <h3>{item.role}</h3>
+            {item.date && <span className="entry-date">{item.date}</span>}
+            {item.link && (
+                <a className="entry-date" href={item.link} target="_blank" rel="noopener noreferrer">
+                    {item.linkLabel}
+                </a>
+            )}
+        </header>
+        <div className="entry-org">{item.org}</div>
+        <ul className="square-list">
+            {item.points.map((p, i) => <li key={i}>{p}</li>)}
+        </ul>
+        <div className="chips">
+            {item.tech.map((t) => <span key={t} className="chip">{t}</span>)}
+        </div>
+    </article>
+);
 
 function App() {
     const form = useRef();
-    const [showSuccess, setShowSuccess] = useState(false);
-    const [activeSection, setActiveSection] = useState("about");
+    const [dialog, setDialog] = useState(null);
+    const [sending, setSending] = useState(false);
+    const [activeSection, setActiveSection] = useState(null);
     const [activeProject, setActiveProject] = useState(null);
-
-    const projects = [
-        {
-            title: "C++ Wordsearch Board Generation",
-            org: "Personal",
-            content: [
-                {
-                    type: "text",
-                    value: "Developed a recursive algorithm to generate possible word search boards of a given size using a specified set of words."
-                },
-                {
-                    type: "text",
-                    value: "This involved implementing variable-sized matrices to store boards and creating methods to populate and validate each board. The project required efficient backtracking techniques to ensure correctness."
-                }
-            ],
-            tech: ["C++", "Algorithms", "Backtracking"],
-            link: "https://github.com/benfawthrop/data_structures/tree/main/hw/hw_06"
-        },
-        {
-            title: "Battery Model and LapSim",
-            org: "Rensselaer Center for Open Source - Rensselaer Motorsport (RM)",
-            content: [
-                {
-                    type: "text",
-                    value: "Developed a Python-based simulation of a battery system for an electric vehicle, focusing on performance optimization and energy management."
-                },
-                {
-                    type: "text",
-                    value: "The project involved modeling battery chemistry and thermal dynamics, and implementing algorithms to optimize energy distribution across multiple motors."
-                }
-            ],
-            tech: ["Python", "PyBaMM API", "Data Visualization", "Thermal Modeling"],
-            link: "https://github.com/RensselaerMotorsport"
-        },
-        {
-            title: "Edureka Event Management Platform",
-            org: "Rensselaer Center for Open Source - President's Office",
-            content: [
-                {
-                    type: "text",
-                    value: "Contributed to the development of Edureka, the ground truth event management system for RPI, designed for use by the President’s Office and campus-wide display tools like Concerto."
-                },
-                {
-                    type: "text",
-                    value: "Built Express.js backend routes to serve weekly event data to Concerto and the public site, as well as admin-specific routes for event editing and archiving."
-                },
-                {
-                    type: "text",
-                    value: "On the frontend, developed the admin-facing Edit Event page using React, TypeScript, and Bootstrap, enabling full CRUD functionality for managing events."
-                },
-                {
-                    type: "text",
-                    value: "Integrated data from multiple existing platforms (EventHub, StudyCompass) into a unified MongoDB-backed database to centralize event visibility across campus."
-                }
-            ],
-            tech: ["React", "TypeScript", "Express.js", "MongoDB", "Bootstrap"],
-            link: "https://github.com/EdurekaRPI"
-        },
-        {
-            title: "C Wordle Server with TCP Socket Connections",
-            org: "Personal",
-            content: [
-                {
-                    type: "text",
-                    value: "Developed a Wordle game server in C, utilizing TCP socket connections to allow multiple users to connect and play simultaneously from remote locations."
-                },
-                {
-                    type: "text",
-                    value: "The project involved implementing multithreading to handle concurrent client connections and managing game states for each player session."
-                },
-                {
-                    type: "text",
-                    value: "Designed the server to provide real-time feedback to players, ensuring smooth gameplay and correct word validation."
-                }
-            ],
-            tech: ["C", "TCP/IP", "Multithreading", "Network Programming"],
-            link: "https://github.com/benfawthrop/OpSys/tree/main/Homeworks/hw3"
-        },
-        {
-            title: "Object Detection System with Region Proposals",
-            org: "Computational Vision Course Project",
-            content: [
-                {
-                    type: "text",
-                    value: "Developed an end-to-end object detection system using PyTorch, featuring:"
-                },
-                {
-                    type: "list",
-                    items: [
-                        "Custom region proposal processing pipeline",
-                        "Dual-output network architecture (classification + bounding box regression)",
-                        "Combined loss function with BCE and MSE components",
-                        "Non-maximum suppression implementation",
-                        "Mean Average Precision (mAP) evaluation system"
-                    ]
-                },
-                {
-                    type: "text",
-                    value: "Achieved robust object detection across 10 classes through careful hyperparameter tuning and implementation of precision-recall curve analysis."
-                },
-                {
-                    type: "text",
-                    value: "Implemented visualization tools for bounding box verification and confusion matrix analysis."
-                }
-            ],
-            tech: ["PyTorch", "ResNet-18", "Computer Vision", "mAP Evaluation", "Jupyter Notebook"],
-            link: "https://github.com/benfawthrop/Computer_Vision/tree/main/src/hw5"
-        },
-        {
-            title: "This Website!",
-            org: "Personal",
-            content: [
-                {
-                    type: "text",
-                    value: "Designed and developed a modern responsive portfolio showcasing technical projects and professional experience."
-                },
-                {
-                    type: "text",
-                    value: "Key features include:"
-                },
-                {
-                    type: "list",
-                    items: [
-                        "Dynamic project grid with hover animations",
-                        "Interactive timeline component for work history",
-                        "EmailJS integration for contact form functionality",
-                        "Responsive sidebar navigation",
-                        "CSS custom properties for theme consistency"
-                    ]
-                },
-                {
-                    type: "text",
-                    value: "Built with a focus on performance and accessibility, implementing smooth scroll behavior, semantic HTML structure, and mobile-first responsive design principles."
-                }
-            ],
-            tech: ["React", "CSS", "EmailJS", "Responsive Design", "HTML"],
-            link: "https://github.com/benfawthrop/personal_website"
-        },
-        {
-            title: "dinnerparty",
-            org: "Software Design & Documentation - Open Source Project",
-            content: [
-                {
-                    type: "text",
-                    value: "Led the development of DinnerParty, a full-stack web application designed to simplify recipe discovery, organization, and sharing through a centralized, user-friendly platform."
-                },
-                {
-                    type: "text",
-                    value: "Served as team lead and lead developer in an Agile (Scrum) environment, coordinating weekly sprint cycles, delegating tasks, and guiding architectural decisions to ensure steady progress and timely delivery."
-                },
-                {
-                    type: "text",
-                    value: "Implemented an AI-powered recipe parsing system that allows users to import recipes directly from external URLs, automatically extracting structured data such as ingredients, instructions, and metadata into the application."
-                },
-                {
-                    type: "text",
-                    value: "Built a complete user system with authentication, profile customization, and persistent storage, enabling users to create, edit, and manage their own recipe collections."
-                },
-                {
-                    type: "list",
-                    items: [
-                        "Full CRUD functionality for user-created recipes",
-                        "Automated recipe scraping and data normalization pipeline",
-                        "Centralized database for aggregating recipes from multiple sources",
-                        "Responsive UI for browsing, editing, and organizing recipes",
-                        "Sprint-based development with weekly standups and iterative feature delivery"
-                    ]
-                },
-                {
-                    type: "text",
-                    value: "Collaborated closely with team members using GitHub workflows, maintaining clean, modular, and scalable code while integrating contributions across both frontend and backend systems."
-                }
-            ],
-            tech: ["React", "TypeScript", "MongoDB", "CSS", "HTML", "ExpressJS", "GeminiAPI", "Docker", "Agile"],
-            link: "https://github.com/SDDSixGuys/dinnerparty"
-        }
-    ];
+    const [selected, setSelected] = useState(null);
+    const [skillTab, setSkillTab] = useState(Object.keys(skills)[0]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-
-        // Initialize EmailJS with User ID
+        setSending(true);
         emailjs.init(process.env.REACT_APP_EMAILJS_USER_ID);
-
         emailjs.sendForm(
             process.env.REACT_APP_EMAILJS_SERVICE_ID,
             process.env.REACT_APP_EMAILJS_TEMPLATE_ID,
             form.current
         )
-            .then((result) => {
-                setShowSuccess(true);
+            .then(() => {
                 form.current.reset();
-                setTimeout(() => setShowSuccess(false), 3000);
-            }, (error) => {
-                alert('Failed to send message. Please try again later.');
-            });
+                setDialog({ title: 'Message Sent', text: "Thanks for reaching out! I'll get back to you soon." });
+            }, () => {
+                setDialog({ title: 'Error', text: `The message couldn't be sent. Please email me directly at ${profile.email}.`, error: true });
+            })
+            .finally(() => setSending(false));
     };
 
-    // tracking section for section highlighting
+    // Highlight the window nearest the top of the viewport
     useEffect(() => {
         const handleScroll = () => {
-            const sections = document.querySelectorAll("section");
-            const navOffset = 80;
-
-            let closestSection = null;
-            let closestDistance = Infinity;
-
-            sections.forEach((section) => {
-                const rect = section.getBoundingClientRect();
-                const distance = Math.abs(rect.top - navOffset);
-
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closestSection = section;
-                }
-            });
-
-            // Handle hero (top of page)
-            if (window.scrollY < 100) {
+            if (window.scrollY < window.innerHeight * 0.5) {
                 setActiveSection(null);
                 return;
             }
-
-            if (closestSection) {
-                setActiveSection(closestSection.id);
-            }
+            let current = null;
+            document.querySelectorAll('main section[id]').forEach((s) => {
+                if (s.getBoundingClientRect().top < window.innerHeight * 0.4) current = s.id;
+            });
+            setActiveSection(current);
         };
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll();
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
-        window.addEventListener("scroll", handleScroll);
-        handleScroll(); // run once on load
+    // Keep the page behind an open dialog from scrolling
+    const modalOpen = Boolean(activeProject || dialog);
+    useEffect(() => {
+        if (!modalOpen) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = prev; };
+    }, [modalOpen]);
 
-        return () => window.removeEventListener("scroll", handleScroll);
+    // Escape closes any open dialog
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== 'Escape') return;
+            setActiveProject(null);
+            setDialog(null);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
     }, []);
 
     return (
+        <div className="app">
+            <div className="wallpaper" aria-hidden="true" />
 
-        <div
-            className="app"
-            style={{
-                    backgroundImage: `url(${process.env.PUBLIC_URL + "/images/IMG_6056.jpeg"})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    backgroundRepeat: "no-repeat",
-                    backgroundAttachment: "fixed"
-                }}
-        >
-            <div className={`success-notification ${showSuccess ? 'visible' : ''}`}>
-                <span className="check-icon">✓</span>
-                Message sent successfully!
-            </div>
-            <HamburgerMenu />
-
-            <Sidebar />
-            <Navigation activeSection={activeSection} />
-            <Hero name="Ben Fawthrop" subtext={"4th Year CS Major @ RPI"} />
+            <Hero />
 
             <main className="content">
-                <section id="about" className="section about-grid" >
-                    <h2>About Me</h2>
-                    <div className="about-container" >
-                        <div className="about-text" >
-                            <p>I am a fourth-year Computer Science student at Rensselaer Polytechnic Institute (RPI),
-                                concentrating in Artificial Intelligence and Machine Learning. I enjoy building robust
-                                full-stack applications and developing algorithmic solutions to real-world problems.
-                                My experience spans software development, open-source contributions, and research-driven
-                                engineering projects—from backend API development and frontend interfaces to modeling
-                                battery systems for motorsport simulation. I'm also an active participant in the RPI
-                                community, serving as a captain of the RPI Quadball team and contributing to campus-wide
-                                tech platforms. With a strong foundation in Python, C++, and JavaScript frameworks, I’m
-                                eager to bring thoughtful, efficient solutions to complex technical challenges.
-                            </p>
+                <Window id="about" title="About Me" icon="user" active={activeSection === 'about'}>
+                    <div className="about-grid">
+                        <div className="about-text">
+                            {about.map((p, i) => <p key={i}>{p}</p>)}
 
-                            <div className="tech-section" >
-                                <h3>Technologies I've Worked With Recently</h3>
-                                <ul className="tech-list">
-                                    <li>Python</li>
-                                    <li>PyTorch</li>
-                                    <li>C++</li>
-                                    <li>C</li>
-                                    <li>Java</li>
-                                    <li>JavaScript</li>
-                                    <li>TypeScript</li>
-                                    <li>Version Control (Git)</li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="about-image" >
-                            <img
-                                // src="https://placehold.co/600x800"
-                                src={ process.env.PUBLIC_URL + "/images/profile.jpg" }
-                                alt="Ben Fawthrop"
-                                className="profile-photo"
-                                width="600"
-                                height="800"
-                            />
-                        </div>
-                    </div>
-                </section>
-
-                <section id="experience" className="section" >
-                    <h2>Work Experience</h2>
-                    <div className="timeline-container" >
-                        <div className="timeline" >
-
-                            {/* Professional Experience */}
-                            <div className="timeline-item" >
-                                <div className="timeline-content" >
-                                    <h3>Tennis Coach & Racket Technician</h3>
-                                    <div className="timeline-company">Enfield Tennis Club</div>
-                                    <div className="timeline-date">2019 - 2023</div>
-                                    <p>Coached over 300 individual and group lessons per season, improving participant
-                                        skills in stroke technique, strategy, and footwork. Designed and led summer
-                                        camps for 6–16 year‑olds. Consulted with members on racket selection,
-                                        string type, and tension; strung and maintained 300+ rackets in 2023.
-                                        Managed front‑desk operations, handling member inquiries, registrations,
-                                        and pro‑shop sales.
-                                    </p>
+                            <fieldset className="group-box">
+                                <legend>Education</legend>
+                                <div className="edu-head">
+                                    <strong>{education.school}</strong>
+                                    <span>{education.date}</span>
                                 </div>
-                            </div>
-
-                            <div className="timeline-item" >
-                                <div className="timeline-content" >
-                                    <h3>Tennis Coach</h3>
-                                    <div className="timeline-company">Tri-City Fitness</div>
-                                    <div className="timeline-date">2024-2025</div>
-                                    <p>Delivered private and group lessons to juniors and adults, focusing on
-                                        fundamental consistency. Collaborated on camp curriculum development,
-                                        incorporating fitness drills and peer analysis sessions
-                                    </p>
+                                <div className="edu-degree">{education.degree}</div>
+                                <div className="edu-degree">{education.minor} · {education.location}</div>
+                                <div className="chips">
+                                    {education.coursework.map((c) => <span key={c} className="chip">{c}</span>)}
                                 </div>
+                            </fieldset>
+                        </div>
+
+                        <div className="about-side">
+                            <div className="photo-frame">
+                                <img
+                                    src={process.env.PUBLIC_URL + '/images/profile.jpg'}
+                                    alt="Ben Fawthrop"
+                                    className="profile-photo"
+                                    width="600"
+                                    height="600"
+                                />
                             </div>
 
-                            <div className="timeline-item" >
-                                <div className="timeline-content" >
-                                    <h3>Food Runner/Expo</h3>
-                                    <div className="timeline-company">Brown's Brewing Company</div>
-                                    <div className="timeline-date">2025</div>
-                                    <p>Assisted in high-volume food service by coordinating timely delivery of
-                                        dishes between kitchen and dining areas. Maintained quality control and
-                                        presentation standards while communicating closely with chefs and servers
-                                        to ensure seamless guest experience.
-                                    </p>
+                            <div className="tabs">
+                                <div className="tab-list" role="tablist" aria-label="Technical skills">
+                                    {Object.keys(skills).map((k) => (
+                                        <button
+                                            key={k}
+                                            role="tab"
+                                            aria-selected={skillTab === k}
+                                            className={skillTab === k ? 'tab active' : 'tab'}
+                                            onClick={() => setSkillTab(k)}
+                                        >
+                                            {k}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="tab-panel" role="tabpanel">
+                                    <ul className="skill-list">
+                                        {skills[skillTab].map((s) => <li key={s}>{s}</li>)}
+                                    </ul>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </section>
+                </Window>
 
-                <section id="projects" className="section">
-                    <h2>Projects</h2>
+                <Window id="experience" title="Experience" icon="briefcase" active={activeSection === 'experience'}>
+                    <fieldset className="group-box">
+                        <legend>Work</legend>
+                        {experience.map((e) => <Entry key={e.role} item={e} />)}
+                    </fieldset>
+                    <fieldset className="group-box">
+                        <legend>Open Source · RCOS (Rensselaer Center for Open Source)</legend>
+                        {openSource.map((e) => <Entry key={e.role} item={e} />)}
+                    </fieldset>
+                </Window>
 
-                    <div className="desktop">
+                <Window
+                    id="projects"
+                    title="Projects"
+                    icon="folder"
+                    active={activeSection === 'projects'}
+                    statusBar={[`${projects.length} object(s)`, selected !== null ? projects[selected].subtitle : 'Click an icon to open it']}
+                >
+                    <div className="address-bar">
+                        <span>Address</span>
+                        <div className="address-field">C:\Users\Ben\Projects</div>
+                    </div>
+                    <div className="explorer">
                         {projects.map((project, index) => (
-                            <div
-                                key={index}
-                                className="folder"
-                                onClick={() => setActiveProject(project)}
+                            <button
+                                key={project.title}
+                                className={`file-icon ${selected === index ? 'selected' : ''}`}
+                                onClick={() => {
+                                    setSelected(index);
+                                    setActiveProject(project);
+                                }}
+                                onFocus={() => setSelected(index)}
                             >
-                                <div className="folder-icon">
-                                    <div className="folder-tab"></div>
-                                    <div className="folder-body"></div>
-                                </div>
-                                <div className="folder-name">{project.title}</div>
-                            </div>
+                                <PixelIcon name={project.icon} size={48} />
+                                <span className="file-name">{project.title}</span>
+                            </button>
                         ))}
                     </div>
+                </Window>
 
-                    {activeProject && (
-                        <div className="modal-overlay" onClick={() => setActiveProject(null)}>
-                            <div
-                                className="modal-window"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <div className="modal-header">
-                                    {activeProject.title}
-                                    <button
-                                        className="close-btn"
-                                        onClick={() => setActiveProject(null)}
-                                    >
-                                        X
-                                    </button>
-                                </div>
-
-                                <div className="modal-body">
-                                    <div className="project-organization">
-                                        {activeProject.org}
-                                    </div>
-
-                                    {activeProject.content.map((block, i) => {
-                                        if (block.type === "text") {
-                                            return <p key={i}>{block.value}</p>;
-                                        }
-
-                                        if (block.type === "list") {
-                                            return (
-                                                <ul key={i} className="project-features">
-                                                    {block.items.map((item, j) => (
-                                                        <li key={j}>{item}</li>
-                                                    ))}
-                                                </ul>
-                                            );
-                                        }
-
-                                        return null;
-                                    })}
-
-                                    <div className="tech-tags">
-                                        {activeProject.tech.map((t, i) => (
-                                            <span key={i}>{t}</span>
-                                        ))}
-                                    </div>
-
-                                    <div className="modal-actions">
-                                        <a
-                                            href={activeProject.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <button className="retro-btn">
-                                                OPEN GITHUB
-                                            </button>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </section>
-
-                <section id="contact" className="section" >
-                    <h2>Get in Touch</h2>
-                    <div className="contact-container" >
+                <Window id="contact" title="Contact" icon="mail" active={activeSection === 'contact'}>
+                    <div className="contact-grid">
                         <form ref={form} className="contact-form" onSubmit={handleSubmit}>
-                            <div className="form-group">
-                                <input
-                                    type="text"
-                                    id="name"
-                                    name="from_name"
-                                    placeholder=" "
-                                    required
-                                />
-                                <label htmlFor="name">Name</label>
+                            <label htmlFor="name">Name:</label>
+                            <input className="field" type="text" id="name" name="from_name" required />
+                            <label htmlFor="email">Email:</label>
+                            <input className="field" type="email" id="email" name="from_email" required />
+                            <label htmlFor="message">Message:</label>
+                            <textarea className="field" id="message" name="message" rows="5" required />
+                            <div className="form-buttons">
+                                <button type="submit" className="btn btn-default" disabled={sending}>
+                                    {sending ? 'Sending...' : 'Send'}
+                                </button>
+                                <button type="reset" className="btn">Clear</button>
                             </div>
-                            <div className="form-group">
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="from_email"
-                                    placeholder=" "
-                                    required
-                                />
-                                <label htmlFor="email">Email</label>
-                            </div>
-                            <div className="form-group">
-                        <textarea
-                            id="message"
-                            name="message"
-                            rows="4"
-                            placeholder=" "
-                            required
-                        ></textarea>
-                                <label htmlFor="message">Message</label>
-                            </div>
-                            <button type="submit" className="submit-btn">Send Message</button>
                         </form>
 
-                        <div className="contact-info">
-                            <h3>Direct Contact</h3>
+                        <fieldset className="group-box contact-info">
+                            <legend>Direct Contact</legend>
                             <ul className="contact-list">
                                 <li>
-                                    <i className="icon fas fa-envelope"></i>
-                                    <a href="mailto:benjamin.fawthrop@gmail.com">benjamin.fawthrop@gmail.com</a>
+                                    <PixelIcon name="mail" size={24} />
+                                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
                                 </li>
                                 <li>
-                                    <i className="icon fas fa-phone"></i>
-                                    <a href="tel:8604368766">(860) 436-8766</a>
+                                    <PixelIcon name="computer" size={24} />
+                                    <a href={profile.phoneHref}>{profile.phone}</a>
                                 </li>
                                 <li>
-                                    <i className="icon fab fa-github"></i>
-                                    <a href="https://github.com/benfawthrop" target="_blank" rel="noopener noreferrer">github.com/benfawthrop</a>
+                                    <FaGithub className="contact-brand" />
+                                    <a href={profile.github} target="_blank" rel="noopener noreferrer">github.com/benfawthrop</a>
                                 </li>
                                 <li>
-                                    <i className="icon fab fa-linkedin"></i>
-                                    <a href="https://linkedin.com/in/ben-fawthrop-798322271" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
+                                    <FaLinkedin className="contact-brand" />
+                                    <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                </li>
+                                <li>
+                                    <PixelIcon name="document" size={24} />
+                                    <a href={process.env.PUBLIC_URL + profile.resume} target="_blank" rel="noopener noreferrer">Resume.pdf</a>
                                 </li>
                             </ul>
-                        </div>
+                        </fieldset>
                     </div>
-                </section>
+                </Window>
             </main>
+
+            {activeProject && (
+                <div className="modal-overlay" onClick={() => setActiveProject(null)}>
+                    <Window
+                        title={`${activeProject.title}: ${activeProject.subtitle}`}
+                        icon={activeProject.icon}
+                        className="modal-window"
+                        onClose={() => setActiveProject(null)}
+                        onClick={(e) => e.stopPropagation()}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={activeProject.title}
+                    >
+                        <div className="modal-scroll">
+                            <div className="entry-org">{activeProject.org}</div>
+                            {activeProject.content.map((block, i) => {
+                                if (block.type === 'text') return <p key={i}>{block.value}</p>;
+                                if (block.type === 'list') {
+                                    return (
+                                        <ul key={i} className="square-list">
+                                            {block.items.map((item, j) => <li key={j}>{item}</li>)}
+                                        </ul>
+                                    );
+                                }
+                                return null;
+                            })}
+                            <div className="chips">
+                                {activeProject.tech.map((t) => <span key={t} className="chip">{t}</span>)}
+                            </div>
+                        </div>
+                        <div className="dialog-buttons">
+                            {activeProject.links.map((l, i) => (
+                                <a
+                                    key={l.href}
+                                    className={`btn ${i === 0 ? 'btn-default' : ''}`}
+                                    href={l.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {l.label}
+                                </a>
+                            ))}
+                            <button className="btn" onClick={() => setActiveProject(null)}>Close</button>
+                        </div>
+                    </Window>
+                </div>
+            )}
+
+            {dialog && (
+                <div className="modal-overlay" onClick={() => setDialog(null)}>
+                    <Window
+                        title={dialog.title}
+                        icon={dialog.error ? 'document' : 'mail'}
+                        className="alert-window"
+                        onClose={() => setDialog(null)}
+                        onClick={(e) => e.stopPropagation()}
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-label={dialog.title}
+                    >
+                        <p className="alert-text">{dialog.text}</p>
+                        <div className="dialog-buttons centered">
+                            <button className="btn btn-default" onClick={() => setDialog(null)} autoFocus>OK</button>
+                        </div>
+                    </Window>
+                </div>
+            )}
+
+            <Taskbar activeSection={activeSection} />
         </div>
     );
 }
