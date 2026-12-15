@@ -220,10 +220,6 @@ function App() {
                                     <a href={`mailto:${profile.email}`}>{profile.email}</a>
                                 </li>
                                 <li>
-                                    <PixelIcon name="computer" size={24} />
-                                    <a href={profile.phoneHref}>{profile.phone}</a>
-                                </li>
-                                <li>
                                     <FaGithub className="contact-brand" />
                                     <a href={profile.github} target="_blank" rel="noopener noreferrer">github.com/benfawthrop</a>
                                 </li>

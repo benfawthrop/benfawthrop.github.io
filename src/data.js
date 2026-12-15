@@ -5,8 +5,6 @@ export const profile = {
     tagline: "Software Engineer · RPI CS '26 · AI & ML",
     location: "Merrimac, MA",
     email: "benjamin.fawthrop@gmail.com",
-    phone: "(860) 436-8766",
-    phoneHref: "tel:8604368766",
     github: "https://github.com/benfawthrop",
     linkedin: "https://www.linkedin.com/in/ben-fawthrop-798322271/",
     resume: "/resume.pdf",
